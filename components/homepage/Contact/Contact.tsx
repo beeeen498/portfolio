@@ -11,8 +11,10 @@ import styles from "./Contact.module.scss";
 /* register ScrollTrigger plugin */
 gsap.registerPlugin(ScrollTrigger);
 
-/* EmailJS public key — inlined at build time from .env.local */
+/* EmailJS config — inlined at build time from .env.local (see .env.example) */
 const EMAILJS_PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+const EMAILJS_SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+const EMAILJS_TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
 
 export default function Contact() {
   /* ========================
@@ -153,8 +155,10 @@ export default function Contact() {
     setStatus("sending");
 
     /* missing config is a setup bug — fail loudly instead of sending */
-    if (!EMAILJS_PUBLIC_KEY) {
-      console.error("Contact form: NEXT_PUBLIC_EMAILJS_PUBLIC_KEY is not set");
+    if (!EMAILJS_PUBLIC_KEY || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID) {
+      console.error(
+        "Contact form: EmailJS env vars are missing — see .env.example",
+      );
       setStatus("error");
       return;
     }
@@ -162,8 +166,8 @@ export default function Contact() {
     /* send email via EmailJS */
     try {
       await emailjs.send(
-        "beeeen498",
-        "template_w6x4i4b",
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
         {
           to_name: "Ben",
           from_name: formData.fullName,
