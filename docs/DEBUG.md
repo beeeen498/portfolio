@@ -71,3 +71,17 @@
 - **Cause**: 402 = Payment Required — the Vercel free plan's image optimization quota was used up. Would have hit production too after merge.
 - **Fix**: pre-resized WebP files (`npm run images`) served with `<Image unoptimized />` (ADR 0004). Test checks each image exists.
 - **Lesson**: always test on the real host's preview — this never shows up on localhost.
+
+## 2026-12-04 — Preview: loader stuck ~30 s
+- **Symptom**: on the Vercel preview, the "Loading" intro stayed ~30 s.
+- **Error**: Network: `feedback.js (failed) net::ERR_TIMED_OUT … 30.09 s` (Vercel's preview toolbar script).
+- **Cause**: the loader waited for the window `load` event, which waits for every script — including a stuck third-party one.
+- **Fix**: `waitForLoaderExit` in `lib/loader.ts`: min 3 s, exits on page load, but never later than 6 s. Normal loads behave exactly as before. Tests written first (3 cases).
+- **Lesson**: never let UI wait on third-party resources without a time limit.
+
+## 2026-12-04 — Live site: page crashes after a contact message is sent (React #300)
+- **Symptom**: on `main` (live code) sending works — the email arrives — but the page then shows "This page couldn't load".
+- **Error**: `Uncaught Error: Minified React error #300` = "Rendered fewer hooks than expected … accidental early return".
+- **Cause**: the `useEffect` after `if (status === "sent") return` in the old `Contact.tsx` — the bug fixed in this branch's first commit.
+- **Fix**: already fixed on `chore/review-improvements`; reaches benkedem.co when merged.
+- **Lesson**: rules-of-hooks lint errors are real crashes, not style. Also: check the preview URL is the right branch.

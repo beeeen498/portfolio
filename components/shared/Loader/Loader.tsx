@@ -7,6 +7,7 @@ import {
   LOADING_CLASS,
   hasLoaderPlayed,
   markLoaderPlayed,
+  waitForLoaderExit,
 } from "@/lib/loader";
 import styles from "./Loader.module.scss";
 
@@ -28,6 +29,8 @@ const loadingWords = [
 
 const CYCLE_SPEED = 300;
 const MIN_DURATION = 3000;
+/* only used when the page is slow to load — see waitForLoaderExit */
+const MAX_DURATION = 6000;
 
 export default function Loader() {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -61,11 +64,7 @@ export default function Loader() {
       setCurrentIndex((prev) => (prev + 1) % loadingWords.length);
     }, CYCLE_SPEED);
 
-    /* exit logic — wait for both min time + page load */
-    const minTimer = new Promise((resolve) =>
-      setTimeout(resolve, MIN_DURATION),
-    );
-
+    /* exit logic — min time + page load, capped for slow pages */
     const pageLoad = new Promise((resolve) => {
       if (document.readyState === "complete") {
         resolve(true);
@@ -74,8 +73,11 @@ export default function Loader() {
       }
     });
 
-    /* when both conditions are met — slide up and remove */
-    Promise.all([minTimer, pageLoad]).then(() => {
+    /* when ready — slide up and remove */
+    waitForLoaderExit(pageLoad, {
+      minMs: MIN_DURATION,
+      maxMs: MAX_DURATION,
+    }).then(() => {
       clearInterval(interval);
 
       /* hide pre-loader now so the slide-up reveals the page.

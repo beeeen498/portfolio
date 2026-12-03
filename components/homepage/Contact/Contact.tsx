@@ -153,8 +153,14 @@ export default function Contact() {
 
     /* missing config is a setup bug — fail loudly instead of sending */
     if (!EMAILJS_PUBLIC_KEY || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID) {
+      /* name the missing ones (names only, never values) */
+      const missing = [
+        !EMAILJS_PUBLIC_KEY && "NEXT_PUBLIC_EMAILJS_PUBLIC_KEY",
+        !EMAILJS_SERVICE_ID && "NEXT_PUBLIC_EMAILJS_SERVICE_ID",
+        !EMAILJS_TEMPLATE_ID && "NEXT_PUBLIC_EMAILJS_TEMPLATE_ID",
+      ].filter(Boolean);
       console.error(
-        "Contact form: EmailJS env vars are missing — see .env.example",
+        `Contact form: missing env vars: ${missing.join(", ")} — see .env.example`,
       );
       setStatus("error");
       return;

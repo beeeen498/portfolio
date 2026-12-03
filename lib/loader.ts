@@ -27,3 +27,23 @@ export function markLoaderPlayed(): void {
     /* can't remember it — the intro plays again next visit, which is harmless */
   }
 }
+
+/* ========================
+   WHEN TO HIDE THE LOADER
+   — never before minMs (so the intro is readable)
+   — normally as soon as the page has loaded
+   — but never after maxMs: a slow outside script (accessibility widget,
+     Vercel's preview toolbar) must not freeze the intro
+======================== */
+export function waitForLoaderExit(
+  pageLoaded: Promise<unknown>,
+  { minMs, maxMs }: { minMs: number; maxMs: number },
+): Promise<void> {
+  const wait = (ms: number) =>
+    new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+  return Promise.all([
+    wait(minMs),
+    Promise.race([pageLoaded, wait(maxMs)]),
+  ]).then(() => undefined);
+}

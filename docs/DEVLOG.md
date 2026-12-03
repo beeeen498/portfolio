@@ -61,3 +61,6 @@
 - New test `lib/projects.test.ts`: each project image is an existing WebP.
 - Docs: README "Adding a project", CLAUDE.md notes, DEBUG entries for the
   Preview env vars and the 402.
+- Loader: capped at 6 s when the page is slow to load (`waitForLoaderExit`,
+  3 tests); normal loads unchanged. Contact: the "missing env" error now
+  names the missing variables.
