@@ -25,6 +25,9 @@ const translations = {
     /* ---- Projects ---- */
     projects: {
       viewProject: "View Project",
+      inProgress: "In Progress",
+      previous: "Previous project",
+      next: "Next project",
     },
     
     /* ---- Contact ---- */
@@ -85,6 +88,9 @@ const translations = {
     /* ---- Projects ---- */
     projects: {
       viewProject: "מעבר לפרויקט",
+      inProgress: "בעבודה",
+      previous: "הפרויקט הקודם",
+      next: "הפרויקט הבא",
     },
 
     /* ---- Contact ---- */

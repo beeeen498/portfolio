@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLoader } from "@/context/LoaderContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { type Project } from "@/lib/projects";
+import translations from "@/translations/translations";
 import gsap from "gsap";
 import styles from "./Carousel.module.scss";
 
@@ -43,6 +44,7 @@ export default function Carousel({
   const [ready, setReady] = useState(false);
   const { isLoading } = useLoader();
   const { lang } = useLanguage();
+  const t = translations[lang].projects;
 
   // ── Get center of track ───────────────────────────────
   function getCenter() {
@@ -303,9 +305,9 @@ export default function Carousel({
               className={styles.cardImage}
             />
 
-            {/* work in progress lable */}
+            {/* work in progress label */}
             {project.wip && (
-              <span className={styles.wipLabel}>In Progress</span>
+              <span className={styles.wipLabel}>{t.inProgress}</span>
             )}
           </div>
         ))}
@@ -316,7 +318,7 @@ export default function Carousel({
         className={`${styles.arrow} ${styles.arrowLeft}`}
         onClick={() => rotateBy(-1)}
         disabled={!ready}
-        aria-label="Previous"
+        aria-label={t.previous}
       >
         <svg
           viewBox="0 0 24 24"
@@ -332,7 +334,7 @@ export default function Carousel({
         className={`${styles.arrow} ${styles.arrowRight}`}
         onClick={() => rotateBy(1)}
         disabled={!ready}
-        aria-label="Next"
+        aria-label={t.next}
       >
         <svg
           viewBox="0 0 24 24"
