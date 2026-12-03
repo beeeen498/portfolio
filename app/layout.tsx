@@ -85,6 +85,15 @@ export const metadata: Metadata = {
 };
 
 /* ========================
+   PRE-PAINT SCRIPT
+   runs while the HTML is parsed, before the first paint.
+   first visit this session → add "loading" (shows the grey
+   pre-loader + locks scroll). repeat visit or JS off → nothing,
+   so the page never flashes grey.
+======================== */
+const prePaintScript = `(function(){try{if(!sessionStorage.getItem("loaderPlayed"))document.documentElement.classList.add("loading")}catch(e){}})()`;
+
+/* ========================
    ROOT LAYOUT
 ======================== */
 export default function RootLayout({
@@ -96,25 +105,19 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${teko.variable} ${russoOne.variable} ${abel.variable} ${syncopate.variable} ${karantina.variable} ${heebo.variable}`}
+      /* the pre-paint script changes <html> classes before React hydrates */
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: prePaintScript }} />
+      </head>
       <body>
         {/* ========================
             PRE-LOADER — grey screen that covers the page
             until the Loader component mounts and takes over.
-            hidden via JS once the loader has played.
+            only visible while <html> has the "loading" class.
         ======================== */}
-        <div
-          id="pre-loader"
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100vh",
-            backgroundColor: "#656565",
-            zIndex: 998,
-          }}
-        />
+        <div id="pre-loader" />
 
         <LanguageProvider>
           <LoaderProvider>

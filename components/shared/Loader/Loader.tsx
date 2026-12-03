@@ -36,13 +36,11 @@ export default function Loader() {
   useLayoutEffect(() => {
     const hasPlayed = sessionStorage.getItem("loaderPlayed");
     if (hasPlayed) {
-      /* loader already played this session — skip it */
+      /* loader already played this session — skip it
+         (the pre-paint script in layout.tsx already kept the pre-loader hidden) */
       setIsLoading(false);
-      const preLoader = document.getElementById("pre-loader");
-      if (preLoader) preLoader.style.display = "none";
     } else {
-      /* first visit — show loader and lock scroll */
-      document.documentElement.classList.add("loading");
+      /* first visit — show loader (scroll is already locked by the pre-paint script) */
       setVisible(true);
     }
   }, [setIsLoading]);
