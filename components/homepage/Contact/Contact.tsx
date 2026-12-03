@@ -204,7 +204,10 @@ export default function Contact() {
           >
             {t.heading}
           </h2>
-          <p className={styles.success}>{t.success}</p>
+          {/* dir: keeps punctuation ("!") at the correct end in Hebrew */}
+          <p className={styles.success} dir={lang === "he" ? "rtl" : "ltr"}>
+            {t.success}
+          </p>
         </div>
 
         {/* +++ decoration — bottom right */}

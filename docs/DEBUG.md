@@ -47,3 +47,9 @@
 - **Cause**: unknown. Happened right after reinstalling with npm; 3 rebuilds without changes passed. Likely stale `.next` cache.
 - **Fix**: none needed. If it returns: delete `.next` and rebuild.
 - **Lesson**: re-run once before debugging a build error that touches code you didn't change.
+
+## 2026-12-04 — "!" on the wrong side of the Hebrew success message
+- **Symptom**: after sending in Hebrew, "ההודעה נשלחה בהצלחה!" showed the "!" on the right.
+- **Cause**: the success message had no `dir`, so it was laid out left-to-right. "!" has no direction of its own and follows the paragraph's.
+- **Fix**: `dir={lang === "he" ? "rtl" : "ltr"}` on the success message (ADR 0003: dir per section).
+- **Lesson**: any element showing translated text needs `dir`, including states that replace the main UI.
