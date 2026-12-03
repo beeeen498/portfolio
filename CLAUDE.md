@@ -7,6 +7,8 @@
 - Shared constants: `lib/site.ts` (URL, title, description), `lib/loader.ts` (loader storage key + `html.loading` class, used by the pre-paint script in `app/layout.tsx` and by `Loader.tsx`).
 - Text lives in `translations/translations.ts` (en + he) — no hardcoded UI strings.
 - RTL: set `dir` per section, not on `<html>` (docs/decisions/0003-rtl-per-section.md).
+- Project images: small WebP made with `npm run images`, served with `<Image unoptimized />` — no Vercel image optimization (docs/decisions/0004-pre-resized-images.md).
+- Env vars on Vercel must be enabled for **Preview** too, not only Production.
 - Docs: `docs/DEVLOG.md`, `docs/DEBUG.md`, `docs/decisions/`.
 - Checks before a PR: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 - Tests: Vitest unit tests next to the code (`*.test.ts`). Keep logic that needs testing in plain modules under `lib/` (e.g. `lib/contact.ts`), not inside components.

@@ -322,13 +322,14 @@ export default function Carousel({
             }}
           >
             {/* fill: sized by the card (JS sets its width, max 240px).
-                sizes: lets Next serve a small resized file, not the full PNG */}
+                unoptimized: the file is already a small WebP (npm run images),
+                so skip Vercel's image optimization — ADR 0004 */}
             <Image
               src={project.image}
               alt={project.name[lang]}
               className={styles.cardImage}
               fill
-              sizes="240px"
+              unoptimized
             />
 
             {/* work in progress label */}

@@ -31,6 +31,7 @@ npm run dev                  # http://localhost:3000
 | `npm run typecheck` | TypeScript check      |
 | `npm test`      | Unit tests (Vitest), run once |
 | `npm run test:watch` | Unit tests, re-run on save |
+| `npm run images` | Make small WebP files from PNG/JPG in `public/projects/` |
 
 ## Project structure
 
@@ -49,5 +50,11 @@ docs/           DEVLOG, DEBUG, decisions (ADRs)
 
 ## Adding a project
 
-Add an entry to `lib/projects.ts` and a screenshot to `public/projects/`.
+1. Put a screenshot (PNG/JPG) in `public/projects/`.
+2. Run `npm run images` — it creates a small `.webp` next to it.
+3. Add an entry to `lib/projects.ts` with `image: "/projects/<name>.webp"`.
+4. Delete the original PNG/JPG.
+5. Run `npm test` — it checks every project image exists.
+
 Set `wip: true` to show the "In Progress" label and disable the link.
+Images are served as-is, without Vercel image optimization (ADR 0004).

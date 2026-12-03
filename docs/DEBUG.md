@@ -59,3 +59,15 @@
 - **Cause**: the project still had `@types/node@^20` from create-next-app, but vitest 5 needs 22+. The machine runs Node 22.
 - **Fix**: `@types/node` → `^22` (matches the real Node version). Did not use `--force` / `--legacy-peer-deps`, which skip the check.
 - **Lesson**: `@types/node` should match the Node version you run; read peer-dependency errors instead of forcing them.
+
+## 2026-12-04 — Preview: contact form "EmailJS env vars are missing"
+- **Symptom**: on the Vercel preview, sending failed; console: `Contact form: EmailJS env vars are missing — see .env.example`.
+- **Cause**: the env vars were enabled for the Production environment only. Preview builds didn't get them (and `NEXT_PUBLIC_*` values are baked in at build time).
+- **Fix**: enable all three `NEXT_PUBLIC_EMAILJS_*` vars for Preview in Vercel, then redeploy.
+- **Lesson**: Vercel has separate env values per environment. The explicit "missing env" error made this a 1-minute diagnosis.
+
+## 2026-12-04 — Preview: carousel images 402
+- **Symptom**: carousel images didn't load on the preview; Network: `/_next/image?url=%2Fprojects%2Fsmashd.png&w=640&q=75` → **402**.
+- **Cause**: 402 = Payment Required — the Vercel free plan's image optimization quota was used up. Would have hit production too after merge.
+- **Fix**: pre-resized WebP files (`npm run images`) served with `<Image unoptimized />` (ADR 0004). Test checks each image exists.
+- **Lesson**: always test on the real host's preview — this never shows up on localhost.

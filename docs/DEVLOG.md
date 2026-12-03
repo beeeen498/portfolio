@@ -52,3 +52,12 @@
 - Next's bundled docs moved from `docs/01-app/...` to `docs/app/...`.
 - Removed unused `header.email` translation; Carousel `pageshow` listener is
   now removed on unmount.
+
+## 2026-12-04 — Preview fixes
+
+- Carousel images: pre-resized WebP (7–12 KB, `npm run images`,
+  `scripts/optimize-images.mjs`), `<Image unoptimized />`; PNGs removed;
+  `sharp` added as dev dependency (same version as Next's). ADR 0004.
+- New test `lib/projects.test.ts`: each project image is an existing WebP.
+- Docs: README "Adding a project", CLAUDE.md notes, DEBUG entries for the
+  Preview env vars and the 402.
