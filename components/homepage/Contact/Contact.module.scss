@@ -177,6 +177,15 @@
     }
   }
 
+  /* send failed message — below the button */
+  .sendError {
+    font-family: $font-abel;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: $black;
+    text-align: center;
+  }
+
   /* ========================
      SUCCESS MESSAGE
      — replaces the form after sending

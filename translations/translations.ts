@@ -36,6 +36,7 @@ const translations = {
       send: "Send",
       sending: "Sending...",
       success: "Message sent successfully!",
+      sendError: "Something went wrong. Please try again or reach me on LinkedIn.",
       errors: {
         fullName: "Full name is required",
         email: "Please enter a valid email",
@@ -95,6 +96,7 @@ const translations = {
       send: "שליחה",
       sending: "שולח...",
       success: "ההודעה נשלחה בהצלחה!",
+      sendError: "משהו השתבש. נסו שוב או פנו אליי בלינקדאין.",
       errors: {
         fullName: "אנא רשמו שם מלא",
         email: "אנא הזינו אימייל תקין",
