@@ -53,3 +53,9 @@
 - **Cause**: the success message had no `dir`, so it was laid out left-to-right. "!" has no direction of its own and follows the paragraph's.
 - **Fix**: `dir={lang === "he" ? "rtl" : "ltr"}` on the success message (ADR 0003: dir per section).
 - **Lesson**: any element showing translated text needs `dir`, including states that replace the main UI.
+
+## 2026-12-04 — Vitest install failed with ERESOLVE
+- **Symptom**: `npm install -D vitest ...` failed: `ERESOLVE could not resolve ... peerOptional @types/node@"^22.0.0 || >=24.0.0" from vitest@5.1.2`.
+- **Cause**: the project still had `@types/node@^20` from create-next-app, but vitest 5 needs 22+. The machine runs Node 22.
+- **Fix**: `@types/node` → `^22` (matches the real Node version). Did not use `--force` / `--legacy-peer-deps`, which skip the check.
+- **Lesson**: `@types/node` should match the Node version you run; read peer-dependency errors instead of forcing them.

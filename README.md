@@ -10,10 +10,11 @@ with GSAP animations and a contact form powered by EmailJS.
 - SCSS modules (`styles/_variables.scss` for colors and fonts)
 - GSAP for animation
 - EmailJS for the contact form
+- Vitest for unit tests (`*.test.ts` next to the code)
 
 ## Getting started
 
-Uses **npm** (only `package-lock.json` is kept).
+Uses **npm** (only `package-lock.json` is kept) and Node 22.
 
 ```bash
 npm install
