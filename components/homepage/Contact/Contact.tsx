@@ -6,6 +6,13 @@ import translations from "@/translations/translations";
 import emailjs from "@emailjs/browser";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  cleanContactForm,
+  hasErrors,
+  validateContactForm,
+  type ContactErrors,
+  type ContactForm,
+} from "@/lib/contact";
 import styles from "./Contact.module.scss";
 
 /* register ScrollTrigger plugin */
@@ -23,7 +30,7 @@ export default function Contact() {
   /* ========================
      FORM STATE
   ======================== */
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<ContactForm>({
     fullName: "",
     email: "",
     message: "",
@@ -31,7 +38,7 @@ export default function Contact() {
 
   /* which fields are invalid — the message text comes from translations
      at render time, so switching language re-translates it automatically */
-  const [errors, setErrors] = useState({
+  const [errors, setErrors] = useState<ContactErrors>({
     fullName: false,
     email: false,
     message: false,
@@ -113,19 +120,11 @@ export default function Contact() {
   /* ========================
      VALIDATION
   ======================== */
+  /* rules live in lib/contact.ts (tested in lib/contact.test.ts) */
   const validate = (): boolean => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const newErrors = {
-      /* full name — required */
-      fullName: !formData.fullName.trim(),
-      /* email — required + valid format */
-      email: !emailRegex.test(formData.email.trim()),
-      /* message — required */
-      message: !formData.message.trim(),
-    };
-
+    const newErrors = validateContactForm(formData);
     setErrors(newErrors);
-    return !Object.values(newErrors).some(Boolean);
+    return !hasErrors(newErrors);
   };
 
   /* ========================
@@ -165,6 +164,7 @@ export default function Contact() {
     setStatus("sending");
 
     /* send email via EmailJS */
+    const clean = cleanContactForm(formData);
     try {
       await emailjs.send(
         EMAILJS_SERVICE_ID,
@@ -172,9 +172,9 @@ export default function Contact() {
         {
           to_name: "Ben",
           /* send the same trimmed values that passed validation */
-          from_name: formData.fullName.trim(),
-          message: formData.message.trim(),
-          user_email: formData.email.trim(),
+          from_name: clean.fullName,
+          message: clean.message,
+          user_email: clean.email,
         },
         { publicKey: EMAILJS_PUBLIC_KEY },
       );
