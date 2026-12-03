@@ -18,6 +18,12 @@
 - **Fix**: each field uses its own error flag.
 - **Lesson**: when copying JSX blocks, check every field name.
 
+## 2026-12-03 — "In Progress" label always in English
+- **Symptom**: in Hebrew, the WIP project card still said "In Progress"; arrow labels for screen readers were English too.
+- **Cause**: strings hardcoded in `Carousel.tsx` instead of `translations.ts`.
+- **Fix**: `projects.inProgress`, `projects.previous`, `projects.next` in both languages.
+- **Lesson**: every visible or spoken string goes in translations.
+
 ## 2026-12-03 — Grey flash on repeat visits
 - **Symptom**: returning visitors saw a grey screen until JS loaded; with JS off it never went away.
 - **Cause**: `#pre-loader` was always rendered and only hidden in `useLayoutEffect` (after hydration).
@@ -29,3 +35,15 @@
 - **Cause**: a "save" effect ran with the initial `"en"` before the saved value was read.
 - **Fix**: save inside `setLang` (only on a real user choice).
 - **Lesson**: persist in the event that changes the value, not in an effect watching it.
+
+## 2026-12-03 — Contact sent untrimmed values (found in code review)
+- **Symptom**: an email with spaces around it passed validation but was sent with the spaces.
+- **Cause**: validation used `.trim()`, the send call used the raw values.
+- **Fix**: send the trimmed values.
+- **Lesson**: send exactly what you validated.
+
+## 2026-12-03 — One-off Turbopack build error (not reproduced)
+- **Symptom**: `npm run build` failed once with `Error while looking up import map: next/font/google queries have exactly one entry` (x15).
+- **Cause**: unknown. Happened right after reinstalling with npm; 3 rebuilds without changes passed. Likely stale `.next` cache.
+- **Fix**: none needed. If it returns: delete `.next` and rebuild.
+- **Lesson**: re-run once before debugging a build error that touches code you didn't change.

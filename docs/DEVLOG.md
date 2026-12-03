@@ -19,7 +19,13 @@
 - **Cleanup**: removed unused `hasPlayed` from LoaderContext; fixed all 25
   ESLint errors (next/link, escaped apostrophes, derived state in Hero,
   LanguageContext saves only on user choice); menu button aria attributes.
+- **Docs**: real README (setup, structure, how to add a project), this DEVLOG,
+  DEBUG, ADRs 0001–0003, project notes in CLAUDE.md.
+- **Process**: all work on a branch, nothing committed to `main`.
+- **Review fixes** (after code review): trimmed contact values, env check
+  before "Sending...", shared constants in `lib/loader.ts` and `lib/site.ts`,
+  `sessionStorage` guarded in Loader.
 - Not done on purpose: `dir="rtl"` on `<html>` (would mirror LTR-only parts
-  like the carousel; sections already set `dir`). Two `exhaustive-deps`
+  like the header rows; sections already set `dir`) — ADR 0003. Two `exhaustive-deps`
   warnings left in Hero/Carousel (fixing needs a refactor of the intro
   animations).
