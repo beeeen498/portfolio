@@ -119,11 +119,12 @@ export default function Carousel({
 
   // ── Force fresh load on back/forward cache restore ───
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.addEventListener("pageshow", (e) => {
-        if (e.persisted) window.location.reload();
-      });
+    function onPageShow(e: PageTransitionEvent) {
+      if (e.persisted) window.location.reload();
     }
+    window.addEventListener("pageshow", onPageShow);
+    /* remove it when the carousel unmounts (it used to stay forever) */
+    return () => window.removeEventListener("pageshow", onPageShow);
   }, []);
 
   // ── Hide cards on mount — prevents flash on refresh ──
