@@ -41,3 +41,14 @@
 - **Lint warnings → 0**: Hero effect now lists all its values (safe: it returns
   early after the intro). Carousel uses `useEffectEvent` so the entrance
   animation plays once without hiding dependencies.
+
+## 2026-12-04 — Security updates
+
+- `npm audit fix` on dev dependencies; Next.js 16.2.12 → 16.5.0 (and
+  `eslint-config-next`) — fixes critical advisories incl. image optimization,
+  which the carousel uses. `npm audit`: 0 vulnerabilities.
+- No config changes needed (`next.config.ts` is empty). Note: from 16.3 the
+  new scroll handler is the default (focus unchanged after navigation).
+- Next's bundled docs moved from `docs/01-app/...` to `docs/app/...`.
+- Removed unused `header.email` translation; Carousel `pageshow` listener is
+  now removed on unmount.
