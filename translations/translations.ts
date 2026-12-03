@@ -7,7 +7,6 @@ const translations = {
       about: "About",
       contact: "Contact",
       menu: "Menu",
-      email: "benkedem@email.com",
     },
 
     /* ---- Hero ---- */
@@ -71,7 +70,6 @@ const translations = {
       about: "אודות",
       contact: "יצירת קשר",
       menu: "תפריט",
-      email: "benkedem@email.com",
     },
 
     /* ---- Hero ---- */
