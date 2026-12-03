@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "./not-found.module.scss";
 
 export default function NotFound() {
@@ -19,9 +20,9 @@ export default function NotFound() {
         <p className={styles.message}>Page not found</p>
 
         {/* back to homepage */}
-        <a href="/" className={styles.backHome}>
+        <Link href="/" className={styles.backHome}>
           Back to homepage
-        </a>
+        </Link>
       </div>
 
       {/* ========================

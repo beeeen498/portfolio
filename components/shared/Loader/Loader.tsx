@@ -41,6 +41,7 @@ export default function Loader() {
       setIsLoading(false);
     } else {
       /* first visit — show loader (scroll is already locked by the pre-paint script) */
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage is browser-only, read after hydration
       setVisible(true);
     }
   }, [setIsLoading]);

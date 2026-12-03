@@ -156,15 +156,6 @@ export default function Hero() {
   }, [isLoading]);
 
   /* ========================
-     LANGUAGE SWITCH — update text instantly
-     (only after initial animation has played)
-  ======================== */
-  useEffect(() => {
-    if (!hasAnimated) return;
-    setDisplayedGreeting(t.greeting);
-  }, [lang, hasAnimated, t.greeting]);
-
-  /* ========================
      PARALLAX — scroll + mouse
   ======================== */
   useEffect(() => {
@@ -243,7 +234,8 @@ export default function Hero() {
           ref={greetingRef}
           dir={lang === "he" ? "rtl" : "ltr"}
         >
-          {displayedGreeting}
+          {/* typing animation first, then the live translation */}
+          {hasAnimated ? t.greeting : displayedGreeting}
           {showCursor && <span className={styles.cursor}>|</span>}
         </span>
         {/* line 2 — name */}

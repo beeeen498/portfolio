@@ -12,7 +12,6 @@ import styles from "./Carousel.module.scss";
 // ── Props ────────────────────────────────────────────────
 interface CarouselProps {
   projects: Project[];
-  activeId: number;
   onActiveChange: (id: number) => void;
   startDelay: number;
   inView: boolean;
@@ -31,7 +30,6 @@ function getResponsiveValues() {
 // ── Component ────────────────────────────────────────────
 export default function Carousel({
   projects,
-  activeId,
   onActiveChange,
   startDelay,
   inView,
@@ -149,7 +147,7 @@ export default function Carousel({
     const tiltMap = [0, 5, 10, 15, -5, 10, -15];
 
     // ── Kill any existing GSAP animations on cards ────
-    cardsRef.current.forEach((card, i) => {
+    cardsRef.current.forEach((card) => {
       if (!card) return;
       gsap.killTweensOf(card);
       card.removeAttribute("style");
@@ -259,7 +257,7 @@ export default function Carousel({
       positionCards(rotationRef.current, false);
     }
 
-    function onPointerUp(e: PointerEvent) {
+    function onPointerUp() {
       if (!isDragging) return;
       isDragging = false;
       if (hasMoved) snapToNearest(rotationRef.current);

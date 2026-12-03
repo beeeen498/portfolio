@@ -6,6 +6,7 @@ const translations = {
       projects: "Projects",
       about: "About",
       contact: "Contact",
+      menu: "Menu",
       email: "benkedem@email.com",
     },
 
@@ -69,6 +70,7 @@ const translations = {
       projects: "פרויקטים",
       about: "אודות",
       contact: "יצירת קשר",
+      menu: "תפריט",
       email: "benkedem@email.com",
     },
 
