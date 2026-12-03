@@ -13,7 +13,8 @@ import Loader from "@/components/shared/Loader/Loader";
 import Header from "@/components/shared/Header/Header";
 import Footer from "@/components/shared/Footer/Footer";
 import Script from "next/script";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/site";
+import { LOADER_PLAYED_KEY, LOADING_CLASS } from "@/lib/loader";
 import "@/app/main.scss";
 
 /* ========================
@@ -61,8 +62,8 @@ const heebo = Heebo({
 export const metadata: Metadata = {
   /* base for relative URLs (OG image, sitemap links) */
   metadataBase: new URL(SITE_URL),
-  title: "Ben Kedem | Front End Developer",
-  description: "Front End Developer portfolio showcasing projects and skills",
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   keywords: [
     "Front End Developer",
     "React",
@@ -72,8 +73,8 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Ben Kedem" }],
   openGraph: {
-    title: "Ben Kedem | Front End Developer",
-    description: "Front End Developer portfolio showcasing projects and skills",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     type: "website",
     locale: "en_US",
     url: "/",
@@ -82,8 +83,8 @@ export const metadata: Metadata = {
   /* large preview card on X/Twitter — reuses the OG image */
   twitter: {
     card: "summary_large_image",
-    title: "Ben Kedem | Front End Developer",
-    description: "Front End Developer portfolio showcasing projects and skills",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 
@@ -93,8 +94,10 @@ export const metadata: Metadata = {
    first visit this session → add "loading" (shows the grey
    pre-loader + locks scroll). repeat visit or JS off → nothing,
    so the page never flashes grey.
+   if storage throws, the catch skips the intro on purpose and
+   shows the page (matches hasLoaderPlayed in lib/loader.ts).
 ======================== */
-const prePaintScript = `(function(){try{if(!sessionStorage.getItem("loaderPlayed"))document.documentElement.classList.add("loading")}catch(e){}})()`;
+const prePaintScript = `(function(){try{if(!sessionStorage.getItem("${LOADER_PLAYED_KEY}"))document.documentElement.classList.add("${LOADING_CLASS}")}catch(e){}})()`;
 
 /* ========================
    ROOT LAYOUT

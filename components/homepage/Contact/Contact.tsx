@@ -16,6 +16,9 @@ const EMAILJS_PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 const EMAILJS_SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
 const EMAILJS_TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
 
+/* form lifecycle: editing → sending → sent, or error (user can retry) */
+type FormStatus = "default" | "sending" | "sent" | "error";
+
 export default function Contact() {
   /* ========================
      FORM STATE
@@ -34,9 +37,7 @@ export default function Contact() {
     message: false,
   });
 
-  const [status, setStatus] = useState<"default" | "sending" | "sent" | "error">(
-    "default",
-  );
+  const [status, setStatus] = useState<FormStatus>("default");
 
   /* ========================
      REFS — for GSAP animations
@@ -151,9 +152,6 @@ export default function Contact() {
     /* validate first */
     if (!validate()) return;
 
-    /* set sending state */
-    setStatus("sending");
-
     /* missing config is a setup bug — fail loudly instead of sending */
     if (!EMAILJS_PUBLIC_KEY || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID) {
       console.error(
@@ -163,6 +161,9 @@ export default function Contact() {
       return;
     }
 
+    /* set sending state */
+    setStatus("sending");
+
     /* send email via EmailJS */
     try {
       await emailjs.send(
@@ -170,9 +171,10 @@ export default function Contact() {
         EMAILJS_TEMPLATE_ID,
         {
           to_name: "Ben",
-          from_name: formData.fullName,
-          message: formData.message,
-          user_email: formData.email,
+          /* send the same trimmed values that passed validation */
+          from_name: formData.fullName.trim(),
+          message: formData.message.trim(),
+          user_email: formData.email.trim(),
         },
         { publicKey: EMAILJS_PUBLIC_KEY },
       );

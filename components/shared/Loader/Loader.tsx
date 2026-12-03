@@ -3,6 +3,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useLoader } from "@/context/LoaderContext";
+import {
+  LOADING_CLASS,
+  hasLoaderPlayed,
+  markLoaderPlayed,
+} from "@/lib/loader";
 import styles from "./Loader.module.scss";
 
 /* ========================
@@ -34,8 +39,7 @@ export default function Loader() {
      SKIP IF ALREADY PLAYED — runs before paint
   ======================== */
   useLayoutEffect(() => {
-    const hasPlayed = sessionStorage.getItem("loaderPlayed");
-    if (hasPlayed) {
+    if (hasLoaderPlayed()) {
       /* loader already played this session — skip it
          (the pre-paint script in layout.tsx already kept the pre-loader hidden) */
       setIsLoading(false);
@@ -74,7 +78,9 @@ export default function Loader() {
     Promise.all([minTimer, pageLoad]).then(() => {
       clearInterval(interval);
 
-      /* hide pre-loader — Loader component is still on top */
+      /* hide pre-loader now so the slide-up reveals the page.
+         (CSS would hide it too, but only when LOADING_CLASS is removed —
+         that waits for the animation to finish so scroll stays locked) */
       const preLoader = document.getElementById("pre-loader");
       if (preLoader) preLoader.style.display = "none";
 
@@ -85,8 +91,8 @@ export default function Loader() {
         onComplete: () => {
           setVisible(false);
           setIsLoading(false);
-          sessionStorage.setItem("loaderPlayed", "true");
-          document.documentElement.classList.remove("loading");
+          markLoaderPlayed();
+          document.documentElement.classList.remove(LOADING_CLASS);
         },
       });
     });
