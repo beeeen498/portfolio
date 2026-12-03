@@ -13,6 +13,7 @@ import Loader from "@/components/shared/Loader/Loader";
 import Header from "@/components/shared/Header/Header";
 import Footer from "@/components/shared/Footer/Footer";
 import Script from "next/script";
+import { SITE_URL } from "@/lib/site";
 import "@/app/main.scss";
 
 /* ========================
@@ -59,7 +60,7 @@ const heebo = Heebo({
 ======================== */
 export const metadata: Metadata = {
   /* base for relative URLs (OG image, sitemap links) */
-  metadataBase: new URL("https://benkedem.co"),
+  metadataBase: new URL(SITE_URL),
   title: "Ben Kedem | Front End Developer",
   description: "Front End Developer portfolio showcasing projects and skills",
   keywords: [
@@ -77,6 +78,12 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "/",
     /* image comes from app/opengraph-image.jpg (Next adds the tags + real size) */
+  },
+  /* large preview card on X/Twitter — reuses the OG image */
+  twitter: {
+    card: "summary_large_image",
+    title: "Ben Kedem | Front End Developer",
+    description: "Front End Developer portfolio showcasing projects and skills",
   },
 };
 
