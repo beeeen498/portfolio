@@ -5,6 +5,7 @@ import { useLoader } from "@/context/LoaderContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { type Project } from "@/lib/projects";
 import translations from "@/translations/translations";
+import Image from "next/image";
 import gsap from "gsap";
 import styles from "./Carousel.module.scss";
 
@@ -299,10 +300,14 @@ export default function Carousel({
               }
             }}
           >
-            <img
+            {/* fill: sized by the card (JS sets its width, max 240px).
+                sizes: lets Next serve a small resized file, not the full PNG */}
+            <Image
               src={project.image}
               alt={project.name[lang]}
               className={styles.cardImage}
+              fill
+              sizes="240px"
             />
 
             {/* work in progress label */}
