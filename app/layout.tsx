@@ -58,6 +58,8 @@ const heebo = Heebo({
    METADATA
 ======================== */
 export const metadata: Metadata = {
+  /* base for relative URLs (OG image, sitemap links) */
+  metadataBase: new URL("https://benkedem.co"),
   title: "Ben Kedem | Front End Developer",
   description: "Front End Developer portfolio showcasing projects and skills",
   keywords: [
@@ -73,14 +75,8 @@ export const metadata: Metadata = {
     description: "Front End Developer portfolio showcasing projects and skills",
     type: "website",
     locale: "en_US",
-    url: "https://benkedem.co",
-    images: [
-      {
-        url: "https://benkedem.co/preview.png",
-        width: 1200,
-        height: 630,
-      },
-    ],
+    url: "/",
+    /* image comes from app/opengraph-image.jpg (Next adds the tags + real size) */
   },
 };
 
