@@ -8,4 +8,6 @@
 - Text lives in `translations/translations.ts` (en + he) — no hardcoded UI strings.
 - RTL: set `dir` per section, not on `<html>` (docs/decisions/0003-rtl-per-section.md).
 - Docs: `docs/DEVLOG.md`, `docs/DEBUG.md`, `docs/decisions/`.
-- Checks before a PR: `npm run lint`, `npx tsc --noEmit`, `npm run build`. No test runner yet.
+- Checks before a PR: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+- Tests: Vitest unit tests next to the code (`*.test.ts`). Keep logic that needs testing in plain modules under `lib/` (e.g. `lib/contact.ts`), not inside components.
+- Effects that must run once but call changing functions use `useEffectEvent` (see `Carousel.tsx`) instead of ignoring `exhaustive-deps`.

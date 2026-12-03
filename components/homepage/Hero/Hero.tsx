@@ -153,7 +153,9 @@ export default function Hero() {
       clearTimeout(delay);
       clearInterval(interval);
     };
-  }, [isLoading]);
+    /* re-runs are safe: once hasAnimated is true it returns early;
+       a language switch mid-typing restarts typing in the new language */
+  }, [isLoading, hasAnimated, t.greeting]);
 
   /* ========================
      PARALLAX — scroll + mouse

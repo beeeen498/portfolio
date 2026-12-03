@@ -27,6 +27,9 @@ npm run dev                  # http://localhost:3000
 | `npm run build` | Production build          |
 | `npm run start` | Serve the production build |
 | `npm run lint`  | ESLint                    |
+| `npm run typecheck` | TypeScript check      |
+| `npm test`      | Unit tests (Vitest), run once |
+| `npm run test:watch` | Unit tests, re-run on save |
 
 ## Project structure
 

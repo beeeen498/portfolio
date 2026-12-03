@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useLoader } from "@/context/LoaderContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { type Project } from "@/lib/projects";
@@ -134,13 +134,13 @@ export default function Carousel({
     });
   }, []);
 
-  // ── Entrance + drag setup — fires when section is in view ──
-  useEffect(() => {
-    if (!inView || isLoading) return;
+  // ── Effect events ─────────────────────────────────────
+  // useEffectEvent: called from the effect below, always sees the latest
+  // props/functions, but does NOT make the effect re-run. So the entrance
+  // animation plays once per "in view", not on every render.
 
-    const track = trackRef.current;
-    if (!track) return;
-
+  // ── Entrance: stack cards below, slide up, fan out ───
+  const playEntrance = useEffectEvent((track: HTMLDivElement) => {
     const { cardW, cardH } = getResponsiveValues();
     const cx = track.offsetWidth / 2;
     const stackCy = track.offsetHeight * 0.5;
@@ -152,20 +152,6 @@ export default function Carousel({
       gsap.killTweensOf(card);
       card.removeAttribute("style");
     });
-
-    // ── Reposition on resize ──────────────────────────
-    function onResize() {
-      const { cardW, cardH } = getResponsiveValues();
-
-      // ── Update card dimensions on resize ─────────────────
-      cardsRef.current.forEach((card) => {
-        if (!card) return;
-        gsap.set(card, { width: cardW, height: cardH });
-      });
-
-      positionCards(rotationRef.current);
-    }
-    window.addEventListener("resize", onResize);
 
     // ── Reset all cards to clean state ────────────────
     cardsRef.current.forEach((card) => {
@@ -214,6 +200,42 @@ export default function Carousel({
       onActiveChange(projects[index].id);
       gsap.delayedCall(0.8, () => setReady(true));
     });
+  });
+
+  // ── Reposition on resize ──────────────────────────────
+  const handleResize = useEffectEvent(() => {
+    const { cardW, cardH } = getResponsiveValues();
+
+    // ── Update card dimensions on resize ─────────────────
+    cardsRef.current.forEach((card) => {
+      if (!card) return;
+      gsap.set(card, { width: cardW, height: cardH });
+    });
+
+    positionCards(rotationRef.current);
+  });
+
+  // ── Drag helpers ──────────────────────────────────────
+  const dragTo = useEffectEvent((rotation: number) => {
+    positionCards(rotation, false);
+  });
+  const dragEnd = useEffectEvent((rotation: number) => {
+    snapToNearest(rotation);
+  });
+
+  // ── Entrance + drag setup — fires when section is in view ──
+  useEffect(() => {
+    if (!inView || isLoading) return;
+
+    const track = trackRef.current;
+    if (!track) return;
+
+    playEntrance(track);
+
+    function onResize() {
+      handleResize();
+    }
+    window.addEventListener("resize", onResize);
 
     // ── Pointer drag ──────────────────────────────────
     let startX = 0;
@@ -254,13 +276,13 @@ export default function Carousel({
       if (Math.abs(deltaX) > threshold) hasMoved = true;
       rotationRef.current += deltaX * (isMobile ? 0.35 : 0.1);
       startX = e.clientX;
-      positionCards(rotationRef.current, false);
+      dragTo(rotationRef.current);
     }
 
     function onPointerUp() {
       if (!isDragging) return;
       isDragging = false;
-      if (hasMoved) snapToNearest(rotationRef.current);
+      if (hasMoved) dragEnd(rotationRef.current);
     }
 
     track.addEventListener("pointerdown", onPointerDown);

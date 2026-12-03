@@ -29,3 +29,15 @@
   like the header rows; sections already set `dir`) — ADR 0003. Two `exhaustive-deps`
   warnings left in Hero/Carousel (fixing needs a refactor of the intro
   animations).
+
+## 2026-12-04 — Tests and lint warnings
+
+- **Tests**: added Vitest (`vitest.config.mts`, scripts `test`, `test:watch`,
+  `typecheck`). 17 unit tests: contact validation + trimming
+  (`lib/contact.test.ts`), loader storage flag incl. blocked storage
+  (`lib/loader.test.ts`), EN/HE translation keys in sync
+  (`translations/translations.test.ts`). Contact rules moved to `lib/contact.ts`.
+- `@types/node` ^20 → ^22 to match Node 22 (vitest 5 requires it).
+- **Lint warnings → 0**: Hero effect now lists all its values (safe: it returns
+  early after the intro). Carousel uses `useEffectEvent` so the entrance
+  animation plays once without hiding dependencies.
