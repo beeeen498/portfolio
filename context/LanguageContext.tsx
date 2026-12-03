@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 /* ========================
    LANGUAGE CONTEXT
@@ -27,30 +33,31 @@ export const useLanguage = () => useContext(LanguageContext);
 
 /* provider — wrap around the app */
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang, setLangState] = useState<Lang>("en");
 
   /* ========================
-     INIT — check localStorage first, then browser language
+     INIT — check localStorage first, then browser language.
+     the server can't read these, so it renders "en" and we
+     correct it right after hydration.
   ======================== */
   useEffect(() => {
     const saved = localStorage.getItem("lang");
 
     if (saved === "en" || saved === "he") {
-      setLang(saved);
-    } else {
-      const browserLang = navigator.language;
-      if (browserLang.startsWith("he")) {
-        setLang("he");
-      }
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only value, read after hydration
+      setLangState(saved);
+    } else if (navigator.language.startsWith("he")) {
+      setLangState("he");
     }
   }, []);
 
   /* ========================
-     SAVE — persist language choice to localStorage
+     SET + SAVE — only a real user choice is saved
   ======================== */
-  useEffect(() => {
-    localStorage.setItem("lang", lang);
-  }, [lang]);
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next);
+    localStorage.setItem("lang", next);
+  }, []);
 
   /* ========================
      UPDATE HTML TAG — set lang attribute

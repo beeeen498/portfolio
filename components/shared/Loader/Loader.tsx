@@ -3,6 +3,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useLoader } from "@/context/LoaderContext";
+import {
+  LOADING_CLASS,
+  hasLoaderPlayed,
+  markLoaderPlayed,
+  waitForLoaderExit,
+} from "@/lib/loader";
 import styles from "./Loader.module.scss";
 
 /* ========================
@@ -23,6 +29,8 @@ const loadingWords = [
 
 const CYCLE_SPEED = 300;
 const MIN_DURATION = 3000;
+/* only used when the page is slow to load — see waitForLoaderExit */
+const MAX_DURATION = 6000;
 
 export default function Loader() {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -34,15 +42,13 @@ export default function Loader() {
      SKIP IF ALREADY PLAYED — runs before paint
   ======================== */
   useLayoutEffect(() => {
-    const hasPlayed = sessionStorage.getItem("loaderPlayed");
-    if (hasPlayed) {
-      /* loader already played this session — skip it */
+    if (hasLoaderPlayed()) {
+      /* loader already played this session — skip it
+         (the pre-paint script in layout.tsx already kept the pre-loader hidden) */
       setIsLoading(false);
-      const preLoader = document.getElementById("pre-loader");
-      if (preLoader) preLoader.style.display = "none";
     } else {
-      /* first visit — show loader and lock scroll */
-      document.documentElement.classList.add("loading");
+      /* first visit — show loader (scroll is already locked by the pre-paint script) */
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage is browser-only, read after hydration
       setVisible(true);
     }
   }, [setIsLoading]);
@@ -58,11 +64,7 @@ export default function Loader() {
       setCurrentIndex((prev) => (prev + 1) % loadingWords.length);
     }, CYCLE_SPEED);
 
-    /* exit logic — wait for both min time + page load */
-    const minTimer = new Promise((resolve) =>
-      setTimeout(resolve, MIN_DURATION),
-    );
-
+    /* exit logic — min time + page load, capped for slow pages */
     const pageLoad = new Promise((resolve) => {
       if (document.readyState === "complete") {
         resolve(true);
@@ -71,11 +73,16 @@ export default function Loader() {
       }
     });
 
-    /* when both conditions are met — slide up and remove */
-    Promise.all([minTimer, pageLoad]).then(() => {
+    /* when ready — slide up and remove */
+    waitForLoaderExit(pageLoad, {
+      minMs: MIN_DURATION,
+      maxMs: MAX_DURATION,
+    }).then(() => {
       clearInterval(interval);
 
-      /* hide pre-loader — Loader component is still on top */
+      /* hide pre-loader now so the slide-up reveals the page.
+         (CSS would hide it too, but only when LOADING_CLASS is removed —
+         that waits for the animation to finish so scroll stays locked) */
       const preLoader = document.getElementById("pre-loader");
       if (preLoader) preLoader.style.display = "none";
 
@@ -86,8 +93,8 @@ export default function Loader() {
         onComplete: () => {
           setVisible(false);
           setIsLoading(false);
-          sessionStorage.setItem("loaderPlayed", "true");
-          document.documentElement.classList.remove("loading");
+          markLoaderPlayed();
+          document.documentElement.classList.remove(LOADING_CLASS);
         },
       });
     });

@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useLoader } from "@/context/LoaderContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { type Project } from "@/lib/projects";
+import translations from "@/translations/translations";
+import Image from "next/image";
 import gsap from "gsap";
 import styles from "./Carousel.module.scss";
 
 // ── Props ────────────────────────────────────────────────
 interface CarouselProps {
   projects: Project[];
-  activeId: number;
   onActiveChange: (id: number) => void;
   startDelay: number;
   inView: boolean;
@@ -29,7 +30,6 @@ function getResponsiveValues() {
 // ── Component ────────────────────────────────────────────
 export default function Carousel({
   projects,
-  activeId,
   onActiveChange,
   startDelay,
   inView,
@@ -43,6 +43,7 @@ export default function Carousel({
   const [ready, setReady] = useState(false);
   const { isLoading } = useLoader();
   const { lang } = useLanguage();
+  const t = translations[lang].projects;
 
   // ── Get center of track ───────────────────────────────
   function getCenter() {
@@ -118,11 +119,12 @@ export default function Carousel({
 
   // ── Force fresh load on back/forward cache restore ───
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.addEventListener("pageshow", (e) => {
-        if (e.persisted) window.location.reload();
-      });
+    function onPageShow(e: PageTransitionEvent) {
+      if (e.persisted) window.location.reload();
     }
+    window.addEventListener("pageshow", onPageShow);
+    /* remove it when the carousel unmounts (it used to stay forever) */
+    return () => window.removeEventListener("pageshow", onPageShow);
   }, []);
 
   // ── Hide cards on mount — prevents flash on refresh ──
@@ -133,38 +135,24 @@ export default function Carousel({
     });
   }, []);
 
-  // ── Entrance + drag setup — fires when section is in view ──
-  useEffect(() => {
-    if (!inView || isLoading) return;
+  // ── Effect events ─────────────────────────────────────
+  // useEffectEvent: called from the effect below, always sees the latest
+  // props/functions, but does NOT make the effect re-run. So the entrance
+  // animation plays once per "in view", not on every render.
 
-    const track = trackRef.current;
-    if (!track) return;
-
+  // ── Entrance: stack cards below, slide up, fan out ───
+  const playEntrance = useEffectEvent((track: HTMLDivElement) => {
     const { cardW, cardH } = getResponsiveValues();
     const cx = track.offsetWidth / 2;
     const stackCy = track.offsetHeight * 0.5;
     const tiltMap = [0, 5, 10, 15, -5, 10, -15];
 
     // ── Kill any existing GSAP animations on cards ────
-    cardsRef.current.forEach((card, i) => {
+    cardsRef.current.forEach((card) => {
       if (!card) return;
       gsap.killTweensOf(card);
       card.removeAttribute("style");
     });
-
-    // ── Reposition on resize ──────────────────────────
-    function onResize() {
-      const { cardW, cardH } = getResponsiveValues();
-
-      // ── Update card dimensions on resize ─────────────────
-      cardsRef.current.forEach((card) => {
-        if (!card) return;
-        gsap.set(card, { width: cardW, height: cardH });
-      });
-
-      positionCards(rotationRef.current);
-    }
-    window.addEventListener("resize", onResize);
 
     // ── Reset all cards to clean state ────────────────
     cardsRef.current.forEach((card) => {
@@ -213,6 +201,42 @@ export default function Carousel({
       onActiveChange(projects[index].id);
       gsap.delayedCall(0.8, () => setReady(true));
     });
+  });
+
+  // ── Reposition on resize ──────────────────────────────
+  const handleResize = useEffectEvent(() => {
+    const { cardW, cardH } = getResponsiveValues();
+
+    // ── Update card dimensions on resize ─────────────────
+    cardsRef.current.forEach((card) => {
+      if (!card) return;
+      gsap.set(card, { width: cardW, height: cardH });
+    });
+
+    positionCards(rotationRef.current);
+  });
+
+  // ── Drag helpers ──────────────────────────────────────
+  const dragTo = useEffectEvent((rotation: number) => {
+    positionCards(rotation, false);
+  });
+  const dragEnd = useEffectEvent((rotation: number) => {
+    snapToNearest(rotation);
+  });
+
+  // ── Entrance + drag setup — fires when section is in view ──
+  useEffect(() => {
+    if (!inView || isLoading) return;
+
+    const track = trackRef.current;
+    if (!track) return;
+
+    playEntrance(track);
+
+    function onResize() {
+      handleResize();
+    }
+    window.addEventListener("resize", onResize);
 
     // ── Pointer drag ──────────────────────────────────
     let startX = 0;
@@ -253,13 +277,13 @@ export default function Carousel({
       if (Math.abs(deltaX) > threshold) hasMoved = true;
       rotationRef.current += deltaX * (isMobile ? 0.35 : 0.1);
       startX = e.clientX;
-      positionCards(rotationRef.current, false);
+      dragTo(rotationRef.current);
     }
 
-    function onPointerUp(e: PointerEvent) {
+    function onPointerUp() {
       if (!isDragging) return;
       isDragging = false;
-      if (hasMoved) snapToNearest(rotationRef.current);
+      if (hasMoved) dragEnd(rotationRef.current);
     }
 
     track.addEventListener("pointerdown", onPointerDown);
@@ -297,15 +321,20 @@ export default function Carousel({
               }
             }}
           >
-            <img
+            {/* fill: sized by the card (JS sets its width, max 240px).
+                unoptimized: the file is already a small WebP (npm run images),
+                so skip Vercel's image optimization — ADR 0004 */}
+            <Image
               src={project.image}
               alt={project.name[lang]}
               className={styles.cardImage}
+              fill
+              unoptimized
             />
 
-            {/* work in progress lable */}
+            {/* work in progress label */}
             {project.wip && (
-              <span className={styles.wipLabel}>In Progress</span>
+              <span className={styles.wipLabel}>{t.inProgress}</span>
             )}
           </div>
         ))}
@@ -316,7 +345,7 @@ export default function Carousel({
         className={`${styles.arrow} ${styles.arrowLeft}`}
         onClick={() => rotateBy(-1)}
         disabled={!ready}
-        aria-label="Previous"
+        aria-label={t.previous}
       >
         <svg
           viewBox="0 0 24 24"
@@ -332,7 +361,7 @@ export default function Carousel({
         className={`${styles.arrow} ${styles.arrowRight}`}
         onClick={() => rotateBy(1)}
         disabled={!ready}
-        aria-label="Next"
+        aria-label={t.next}
       >
         <svg
           viewBox="0 0 24 24"

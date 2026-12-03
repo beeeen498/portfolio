@@ -6,30 +6,45 @@ import translations from "@/translations/translations";
 import emailjs from "@emailjs/browser";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  cleanContactForm,
+  hasErrors,
+  validateContactForm,
+  type ContactErrors,
+  type ContactForm,
+} from "@/lib/contact";
 import styles from "./Contact.module.scss";
 
 /* register ScrollTrigger plugin */
 gsap.registerPlugin(ScrollTrigger);
 
+/* EmailJS config — inlined at build time from .env.local (see .env.example) */
+const EMAILJS_PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+const EMAILJS_SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+const EMAILJS_TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+
+/* form lifecycle: editing → sending → sent, or error (user can retry) */
+type FormStatus = "default" | "sending" | "sent" | "error";
+
 export default function Contact() {
   /* ========================
      FORM STATE
   ======================== */
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<ContactForm>({
     fullName: "",
     email: "",
     message: "",
   });
 
-  const [errors, setErrors] = useState({
-    fullName: "",
-    email: "",
-    message: "",
+  /* which fields are invalid — the message text comes from translations
+     at render time, so switching language re-translates it automatically */
+  const [errors, setErrors] = useState<ContactErrors>({
+    fullName: false,
+    email: false,
+    message: false,
   });
 
-  const [status, setStatus] = useState<"default" | "sending" | "sent">(
-    "default",
-  );
+  const [status, setStatus] = useState<FormStatus>("default");
 
   /* ========================
      REFS — for GSAP animations
@@ -105,34 +120,11 @@ export default function Contact() {
   /* ========================
      VALIDATION
   ======================== */
+  /* rules live in lib/contact.ts (tested in lib/contact.test.ts) */
   const validate = (): boolean => {
-    const newErrors = { fullName: "", email: "", message: "" };
-    let isValid = true;
-
-    /* full name — required */
-    if (!formData.fullName.trim()) {
-      newErrors.fullName = t.errors.fullName;
-      isValid = false;
-    }
-
-    /* email — required + valid format */
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!formData.email.trim()) {
-      newErrors.email = t.errors.email;
-      isValid = false;
-    } else if (!emailRegex.test(formData.email)) {
-      newErrors.email = t.errors.email;
-      isValid = false;
-    }
-
-    /* message — required */
-    if (!formData.message.trim()) {
-      newErrors.message = t.errors.message;
-      isValid = false;
-    }
-
+    const newErrors = validateContactForm(formData);
     setErrors(newErrors);
-    return isValid;
+    return !hasErrors(newErrors);
   };
 
   /* ========================
@@ -146,16 +138,9 @@ export default function Contact() {
 
     /* clear error for this field when user types */
     if (errors[name as keyof typeof errors]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
+      setErrors((prev) => ({ ...prev, [name]: false }));
     }
   };
-
-  /* ========================
-   INIT EMAILJS
-  ======================== */
-  useEffect(() => {
-    emailjs.init(process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!);
-  }, []);
 
   /* ========================
    HANDLE SUBMIT
@@ -166,25 +151,44 @@ export default function Contact() {
     /* validate first */
     if (!validate()) return;
 
+    /* missing config is a setup bug — fail loudly instead of sending */
+    if (!EMAILJS_PUBLIC_KEY || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID) {
+      /* name the missing ones (names only, never values) */
+      const missing = [
+        !EMAILJS_PUBLIC_KEY && "NEXT_PUBLIC_EMAILJS_PUBLIC_KEY",
+        !EMAILJS_SERVICE_ID && "NEXT_PUBLIC_EMAILJS_SERVICE_ID",
+        !EMAILJS_TEMPLATE_ID && "NEXT_PUBLIC_EMAILJS_TEMPLATE_ID",
+      ].filter(Boolean);
+      console.error(
+        `Contact form: missing env vars: ${missing.join(", ")} — see .env.example`,
+      );
+      setStatus("error");
+      return;
+    }
+
     /* set sending state */
     setStatus("sending");
 
     /* send email via EmailJS */
+    const clean = cleanContactForm(formData);
     try {
       await emailjs.send(
-        "beeeen498",
-        "template_w6x4i4b",
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
         {
           to_name: "Ben",
-          from_name: formData.fullName,
-          message: formData.message,
-          user_email: formData.email,
+          /* send the same trimmed values that passed validation */
+          from_name: clean.fullName,
+          message: clean.message,
+          user_email: clean.email,
         },
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!,
+        { publicKey: EMAILJS_PUBLIC_KEY },
       );
       setStatus("sent");
-    } catch {
-      setStatus("default");
+    } catch (err) {
+      /* show the user it failed, and keep the details for debugging */
+      console.error("Contact form: sending failed", err);
+      setStatus("error");
     }
   };
 
@@ -200,13 +204,16 @@ export default function Contact() {
         </span>
 
         <div className={styles.content}>
-          <span className={styles.comment}>// get in touch</span>
+          <span className={styles.comment}>{"// get in touch"}</span>
           <h2
             className={`${styles.heading} ${lang === "he" ? styles.headingHe : ""}`}
           >
             {t.heading}
           </h2>
-          <p className={styles.success}>{t.success}</p>
+          {/* dir: keeps punctuation ("!") at the correct end in Hebrew */}
+          <p className={styles.success} dir={lang === "he" ? "rtl" : "ltr"}>
+            {t.success}
+          </p>
         </div>
 
         {/* +++ decoration — bottom right */}
@@ -216,13 +223,6 @@ export default function Contact() {
       </section>
     );
   }
-
-  /* ========================
-   CLEAR ERRORS ON LANGUAGE CHANGE
-  ======================== */
-  useEffect(() => {
-    setErrors({ fullName: "", email: "", message: "" });
-  }, [lang]);
 
   /* ========================
      RENDER — FORM (default + sending)
@@ -238,7 +238,7 @@ export default function Contact() {
 
       <div className={styles.content}>
         {/* comment line — "// get in touch" */}
-        <span className={styles.comment}>// get in touch</span>
+        <span className={styles.comment}>{"// get in touch"}</span>
 
         {/* heading */}
         <h2
@@ -263,53 +263,62 @@ export default function Contact() {
           >
             <input
               type="text"
+              id="contact-fullName"
               name="fullName"
               value={formData.fullName}
               onChange={handleChange}
               className={`${styles.input} ${formData.fullName ? styles.filled : ""}`}
             />
-            <label className={styles.label}>{t.fullName}</label>
+            <label htmlFor="contact-fullName" className={styles.label}>
+              {t.fullName}
+            </label>
             {errors.fullName && (
-              <span className={styles.error}>{errors.fullName}</span>
+              <span className={styles.error}>{t.errors.fullName}</span>
             )}
           </div>
 
           {/* ---- email ---- */}
           <div
-            className={`${styles.inputGroup} ${errors.fullName ? styles.hasError : ""} ${lang === "he" ? styles.rtl : ""}`}
+            className={`${styles.inputGroup} ${errors.email ? styles.hasError : ""} ${lang === "he" ? styles.rtl : ""}`}
             ref={(el) => {
               inputGroupsRef.current[1] = el;
             }}
           >
             <input
               type="email"
+              id="contact-email"
               name="email"
               value={formData.email}
               onChange={handleChange}
               className={`${styles.input} ${formData.email ? styles.filled : ""}`}
             />
-            <label className={styles.label}>{t.email}</label>
+            <label htmlFor="contact-email" className={styles.label}>
+              {t.email}
+            </label>
             {errors.email && (
-              <span className={styles.error}>{errors.email}</span>
+              <span className={styles.error}>{t.errors.email}</span>
             )}
           </div>
 
           {/* ---- message ---- */}
           <div
-            className={`${styles.inputGroup} ${errors.fullName ? styles.hasError : ""} ${lang === "he" ? styles.rtl : ""}`}
+            className={`${styles.inputGroup} ${errors.message ? styles.hasError : ""} ${lang === "he" ? styles.rtl : ""}`}
             ref={(el) => {
               inputGroupsRef.current[2] = el;
             }}
           >
             <textarea
+              id="contact-message"
               name="message"
               value={formData.message}
               onChange={handleChange}
               className={`${styles.textarea} ${formData.message ? styles.filled : ""}`}
             />
-            <label className={styles.label}>{t.message}</label>
+            <label htmlFor="contact-message" className={styles.label}>
+              {t.message}
+            </label>
             {errors.message && (
-              <span className={styles.error}>{errors.message}</span>
+              <span className={styles.error}>{t.errors.message}</span>
             )}
           </div>
 
@@ -322,6 +331,13 @@ export default function Contact() {
           >
             {status === "sending" ? t.sending : t.send}
           </button>
+
+          {/* send failed — tell the user instead of failing silently */}
+          {status === "error" && (
+            <p className={styles.sendError} role="alert">
+              {t.sendError}
+            </p>
+          )}
         </form>
       </div>
 

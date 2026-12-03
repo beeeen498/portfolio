@@ -99,13 +99,13 @@ export default function About() {
                   paragraphsRef.current[0] = el;
                 }}
               >
-                I'm a front-end developer who turns ideas into interactive,
+                I&apos;m a front-end developer who turns ideas into interactive,
                 polished web experiences. I work with{" "}
                 <span className={styles.neon}>Next.js</span>,{" "}
                 <span className={styles.neon}>SCSS</span>,{" "}
                 <span className={styles.neon}>Three.js</span>, and{" "}
                 <span className={styles.neon}>GSAP</span> - tools that let me
-                push pixels and performance as far as they'll go.
+                push pixels and performance as far as they&apos;ll go.
               </p>
 
               <p
@@ -113,11 +113,11 @@ export default function About() {
                   paragraphsRef.current[1] = el;
                 }}
               >
-                I got into development because I've always been drawn to{" "}
+                I got into development because I&apos;ve always been drawn to{" "}
                 <span className={styles.neon}>creative work</span>. Building
                 websites is where{" "}
                 <span className={styles.neon}>design meets logic</span> - and
-                that's where I thrive.
+                that&apos;s where I thrive.
               </p>
 
               <p
@@ -125,7 +125,7 @@ export default function About() {
                   paragraphsRef.current[2] = el;
                 }}
               >
-                When I'm not coding, I enjoy reading, gardening, cooking, or
+                When I&apos;m not coding, I enjoy reading, gardening, cooking, or
                 baking. I bring the same{" "}
                 <span className={styles.neon}>attention to detail</span> to
                 everything I do.

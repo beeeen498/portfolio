@@ -13,6 +13,8 @@ import Loader from "@/components/shared/Loader/Loader";
 import Header from "@/components/shared/Header/Header";
 import Footer from "@/components/shared/Footer/Footer";
 import Script from "next/script";
+import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/site";
+import { LOADER_PLAYED_KEY, LOADING_CLASS } from "@/lib/loader";
 import "@/app/main.scss";
 
 /* ========================
@@ -58,8 +60,10 @@ const heebo = Heebo({
    METADATA
 ======================== */
 export const metadata: Metadata = {
-  title: "Ben Kedem | Front End Developer",
-  description: "Front End Developer portfolio showcasing projects and skills",
+  /* base for relative URLs (OG image, sitemap links) */
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   keywords: [
     "Front End Developer",
     "React",
@@ -69,20 +73,31 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Ben Kedem" }],
   openGraph: {
-    title: "Ben Kedem | Front End Developer",
-    description: "Front End Developer portfolio showcasing projects and skills",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     type: "website",
     locale: "en_US",
-    url: "https://benkedem.co",
-    images: [
-      {
-        url: "https://benkedem.co/preview.png",
-        width: 1200,
-        height: 630,
-      },
-    ],
+    url: "/",
+    /* image comes from app/opengraph-image.jpg (Next adds the tags + real size) */
+  },
+  /* large preview card on X/Twitter — reuses the OG image */
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
+
+/* ========================
+   PRE-PAINT SCRIPT
+   runs while the HTML is parsed, before the first paint.
+   first visit this session → add "loading" (shows the grey
+   pre-loader + locks scroll). repeat visit or JS off → nothing,
+   so the page never flashes grey.
+   if storage throws, the catch skips the intro on purpose and
+   shows the page (matches hasLoaderPlayed in lib/loader.ts).
+======================== */
+const prePaintScript = `(function(){try{if(!sessionStorage.getItem("${LOADER_PLAYED_KEY}"))document.documentElement.classList.add("${LOADING_CLASS}")}catch(e){}})()`;
 
 /* ========================
    ROOT LAYOUT
@@ -96,25 +111,19 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${teko.variable} ${russoOne.variable} ${abel.variable} ${syncopate.variable} ${karantina.variable} ${heebo.variable}`}
+      /* the pre-paint script changes <html> classes before React hydrates */
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: prePaintScript }} />
+      </head>
       <body>
         {/* ========================
             PRE-LOADER — grey screen that covers the page
             until the Loader component mounts and takes over.
-            hidden via JS once the loader has played.
+            only visible while <html> has the "loading" class.
         ======================== */}
-        <div
-          id="pre-loader"
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100vh",
-            backgroundColor: "#656565",
-            zIndex: 998,
-          }}
-        />
+        <div id="pre-loader" />
 
         <LanguageProvider>
           <LoaderProvider>

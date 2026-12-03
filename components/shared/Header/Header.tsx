@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useLoader } from "@/context/LoaderContext";
 import { useLanguage } from "@/context/LanguageContext";
 import translations from "@/translations/translations";
@@ -31,7 +32,9 @@ export default function Header() {
       else setMenuOpen(true);
     };
 
+    /* window size is browser-only, so measure once after the loader */
     handleResize();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- marks the first client measurement
     setHasMounted(true);
 
     window.addEventListener("resize", handleResize);
@@ -92,9 +95,9 @@ export default function Header() {
             <FaLinkedinIn />
           </a>
 
-          <a href="/#contact" className={styles.iconLink}>
+          <Link href="/#contact" className={styles.iconLink}>
             <FaEnvelope />
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -107,9 +110,9 @@ export default function Header() {
         {/* ---- left column (logo + nav) ---- */}
         <div className={styles.leftCol}>
           {/* logo */}
-          <a href="/#home" className={styles.logo}>
+          <Link href="/#home" className={styles.logo}>
             BEN KEDEM
-          </a>
+          </Link>
 
           {/* vertical divider — desktop only */}
           <div
@@ -123,38 +126,38 @@ export default function Header() {
           >
             {" "}
             <div className={styles.navRow}>
-              <a
+              <Link
                 href="/#home"
                 className={activeSection === "home" ? styles.active : ""}
                 onClick={() => isMobile && setMenuOpen(false)}
               >
                 {t.home}
-              </a>
-              <a
+              </Link>
+              <Link
                 href="/#about"
                 className={activeSection === "about" ? styles.active : ""}
                 onClick={() => isMobile && setMenuOpen(false)}
               >
                 {t.about}
-              </a>
+              </Link>
             </div>
             {/* horizontal divider */}
             <div className={styles.dividerHorizontal} />
             <div className={styles.navRow}>
-              <a
+              <Link
                 href="/#projects"
                 className={activeSection === "projects" ? styles.active : ""}
                 onClick={() => isMobile && setMenuOpen(false)}
               >
                 {t.projects}
-              </a>
-              <a
+              </Link>
+              <Link
                 href="/#contact"
                 className={activeSection === "contact" ? styles.active : ""}
                 onClick={() => isMobile && setMenuOpen(false)}
               >
                 {t.contact}
-              </a>
+              </Link>
             </div>
           </nav>
         </div>
@@ -164,6 +167,8 @@ export default function Header() {
           <button
             className={`${styles.menuBtn} ${menuOpen && hasMounted ? styles.open : ""}`}
             onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={t.menu}
+            aria-expanded={menuOpen}
           >
             <span />
             <span />
@@ -179,34 +184,34 @@ export default function Header() {
         className={`${styles.mobileOverlay} ${menuOpen && isMobile && hasMounted ? styles.overlayOpen : ""}`}
       >
         <nav className={styles.mobileNav} dir={lang === "he" ? "rtl" : "ltr"}>
-          <a
+          <Link
             href="/#home"
             className={activeSection === "home" ? styles.active : ""}
             onClick={() => setMenuOpen(false)}
           >
             {t.home}
-          </a>
-          <a
+          </Link>
+          <Link
             href="/#projects"
             className={activeSection === "projects" ? styles.active : ""}
             onClick={() => setMenuOpen(false)}
           >
             {t.projects}
-          </a>
-          <a
+          </Link>
+          <Link
             href="/#about"
             className={activeSection === "about" ? styles.active : ""}
             onClick={() => setMenuOpen(false)}
           >
             {t.about}
-          </a>
-          <a
+          </Link>
+          <Link
             href="/#contact"
             className={activeSection === "contact" ? styles.active : ""}
             onClick={() => setMenuOpen(false)}
           >
             {t.contact}
-          </a>
+          </Link>
         </nav>
       </div>
     </header>

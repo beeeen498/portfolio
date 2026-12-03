@@ -6,7 +6,7 @@ const translations = {
       projects: "Projects",
       about: "About",
       contact: "Contact",
-      email: "benkedem@email.com",
+      menu: "Menu",
     },
 
     /* ---- Hero ---- */
@@ -25,6 +25,9 @@ const translations = {
     /* ---- Projects ---- */
     projects: {
       viewProject: "View Project",
+      inProgress: "In Progress",
+      previous: "Previous project",
+      next: "Next project",
     },
     
     /* ---- Contact ---- */
@@ -36,6 +39,7 @@ const translations = {
       send: "Send",
       sending: "Sending...",
       success: "Message sent successfully!",
+      sendError: "Something went wrong. Please try again or reach me on LinkedIn.",
       errors: {
         fullName: "Full name is required",
         email: "Please enter a valid email",
@@ -65,7 +69,7 @@ const translations = {
       projects: "פרויקטים",
       about: "אודות",
       contact: "יצירת קשר",
-      email: "benkedem@email.com",
+      menu: "תפריט",
     },
 
     /* ---- Hero ---- */
@@ -84,6 +88,9 @@ const translations = {
     /* ---- Projects ---- */
     projects: {
       viewProject: "מעבר לפרויקט",
+      inProgress: "בעבודה",
+      previous: "הפרויקט הקודם",
+      next: "הפרויקט הבא",
     },
 
     /* ---- Contact ---- */
@@ -95,6 +102,7 @@ const translations = {
       send: "שליחה",
       sending: "שולח...",
       success: "ההודעה נשלחה בהצלחה!",
+      sendError: "משהו השתבש. נסו שוב או פנו אליי בלינקדאין.",
       errors: {
         fullName: "אנא רשמו שם מלא",
         email: "אנא הזינו אימייל תקין",

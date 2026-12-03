@@ -153,16 +153,9 @@ export default function Hero() {
       clearTimeout(delay);
       clearInterval(interval);
     };
-  }, [isLoading]);
-
-  /* ========================
-     LANGUAGE SWITCH — update text instantly
-     (only after initial animation has played)
-  ======================== */
-  useEffect(() => {
-    if (!hasAnimated) return;
-    setDisplayedGreeting(t.greeting);
-  }, [lang, hasAnimated, t.greeting]);
+    /* re-runs are safe: once hasAnimated is true it returns early;
+       a language switch mid-typing restarts typing in the new language */
+  }, [isLoading, hasAnimated, t.greeting]);
 
   /* ========================
      PARALLAX — scroll + mouse
@@ -243,7 +236,8 @@ export default function Hero() {
           ref={greetingRef}
           dir={lang === "he" ? "rtl" : "ltr"}
         >
-          {displayedGreeting}
+          {/* typing animation first, then the live translation */}
+          {hasAnimated ? t.greeting : displayedGreeting}
           {showCursor && <span className={styles.cursor}>|</span>}
         </span>
         {/* line 2 — name */}

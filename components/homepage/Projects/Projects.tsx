@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { getProjectsSorted, type Project } from "@/lib/projects";
+import { getProjectsSorted } from "@/lib/projects";
 import { useLanguage } from "@/context/LanguageContext";
 import translations from "@/translations/translations";
 import gsap from "gsap";
@@ -52,7 +52,7 @@ export default function Projects() {
       <h2 className={styles.srOnly}>My Projects</h2>
 
       {/* comment line — "// my work" */}
-      <span className={styles.comment}>// my work</span>
+      <span className={styles.comment}>{"// my work"}</span>
 
       {/* ========================
           INFO ROW — name left, details right
@@ -90,7 +90,6 @@ export default function Projects() {
       <div className={styles.carouselWrapper}>
         <Carousel
           projects={projects}
-          activeId={activeId}
           onActiveChange={setActiveId}
           startDelay={2.5}
           inView={inView}

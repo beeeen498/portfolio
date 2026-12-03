@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ben Kedem — Portfolio
 
-## Getting Started
+Personal front-end portfolio, live at [benkedem.co](https://benkedem.co).
+One-page site (Hero, About, Projects carousel, Contact) in English and Hebrew,
+with GSAP animations and a contact form powered by EmailJS.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router) + React 19 + TypeScript
+- SCSS modules (`styles/_variables.scss` for colors and fonts)
+- GSAP for animation
+- EmailJS for the contact form
+- Vitest for unit tests (`*.test.ts` next to the code)
+
+## Getting started
+
+Uses **npm** (only `package-lock.json` is kept) and Node 22.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill in the EmailJS values
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Script          | What it does              |
+| --------------- | ------------------------- |
+| `npm run dev`   | Start the dev server      |
+| `npm run build` | Production build          |
+| `npm run start` | Serve the production build |
+| `npm run lint`  | ESLint                    |
+| `npm run typecheck` | TypeScript check      |
+| `npm test`      | Unit tests (Vitest), run once |
+| `npm run test:watch` | Unit tests, re-run on save |
+| `npm run images` | Make small WebP files from PNG/JPG in `public/projects/` |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/            layout (metadata, fonts, pre-paint script), page, 404,
+                sitemap.ts, robots.ts, opengraph-image.jpg
+components/
+  homepage/     Hero, About, Projects (+ Carousel), Contact
+  shared/       Header, Footer, Loader
+context/        LanguageContext (en/he), LoaderContext (intro loader state)
+lib/            projects.ts (project data), site.ts (site URL)
+translations/   EN/HE strings
+public/projects project screenshots
+docs/           DEVLOG, DEBUG, decisions (ADRs)
+```
 
-## Learn More
+## Adding a project
 
-To learn more about Next.js, take a look at the following resources:
+1. Put a screenshot (PNG/JPG) in `public/projects/`.
+2. Run `npm run images` — it creates a small `.webp` next to it.
+3. Add an entry to `lib/projects.ts` with `image: "/projects/<name>.webp"`.
+4. Delete the original PNG/JPG.
+5. Run `npm test` — it checks every project image exists.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set `wip: true` to show the "In Progress" label and disable the link.
+Images are served as-is, without Vercel image optimization (ADR 0004).

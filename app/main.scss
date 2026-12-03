@@ -17,6 +17,23 @@ html.loading {
 }
 
 /* ========================
+   PRE-LOADER — grey cover before the Loader mounts.
+   hidden by default; the pre-paint script in layout.tsx adds
+   html.loading on a first visit only.
+======================== */
+#pre-loader {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: $loader-grey;
+  z-index: 998;
+}
+
+html.loading #pre-loader {
+  display: block;
+}
+
+/* ========================
    BASE
 ======================== */
 html {
