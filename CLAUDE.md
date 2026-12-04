@@ -11,6 +11,7 @@
 - Project images: small WebP made with `npm run images`, served with `<Image unoptimized />` — no Vercel image optimization (docs/decisions/0004-pre-resized-images.md).
 - Env vars on Vercel must be enabled for **Preview** too, not only Production.
 - Docs: `docs/DEVLOG.md`, `docs/DEBUG.md`, `docs/decisions/`.
-- Checks before a PR: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+- Checks before a PR: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`, `npm run build`.
+- E2E: Playwright in `e2e/`, runs against a production build (`playwright.config.ts`). Mock EmailJS with `page.route` — never send real emails. When adding a user-facing feature, add or extend an e2e test.
 - Tests: Vitest unit tests next to the code (`*.test.ts`). Keep logic that needs testing in plain modules under `lib/` (e.g. `lib/contact.ts`), not inside components.
 - Effects that must run once but call changing functions use `useEffectEvent` (see `Carousel.tsx`) instead of ignoring `exhaustive-deps`.

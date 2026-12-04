@@ -64,3 +64,16 @@
 - Loader: capped at 6 s when the page is slow to load (`waitForLoaderExit`,
   3 tests); normal loads unchanged. Contact: the "missing env" error now
   names the missing variables.
+
+## 2026-12-04 — Playwright e2e tests (branch `test/playwright-e2e`)
+
+- Added `@playwright/test` (Chromium), `playwright.config.ts` (tests the
+  production build on port 3100), script `npm run test:e2e`.
+- `e2e/site.spec.ts`: 10 tests — loader first/repeat visit, menu link scroll,
+  EN/HE toggle, carousel images load, contact validation / success (React #300
+  regression) / failure / Hebrew RTL, 404. EmailJS mocked, Negishot blocked,
+  any uncaught page error fails the test.
+- Vitest now ignores `e2e/`; Playwright output in `.gitignore` and ESLint ignores.
+- Docs: README "Testing" section, CLAUDE.md.
+- Found (not fixed yet): header LinkedIn and email icon links have no
+  accessible name.
