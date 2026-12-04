@@ -7,6 +7,7 @@ const translations = {
       about: "About",
       contact: "Contact",
       menu: "Menu",
+      linkedin: "LinkedIn profile",
     },
 
     /* ---- Hero ---- */
@@ -14,6 +15,7 @@ const translations = {
       greeting: "Hello, I'm",
       name: "BEN KEDEM",
       role: "front end developer",
+      scrollDown: "Scroll down",
     },
 
     /* ---- About ---- */
@@ -70,6 +72,7 @@ const translations = {
       about: "אודות",
       contact: "יצירת קשר",
       menu: "תפריט",
+      linkedin: "פרופיל LinkedIn",
     },
 
     /* ---- Hero ---- */
@@ -77,6 +80,7 @@ const translations = {
       greeting: "שלום, אני",
       name: "בן קדם",
       role: "FRONT END מפתח",
+      scrollDown: "גלילה למטה",
     },
 
     /* ---- About ---- */

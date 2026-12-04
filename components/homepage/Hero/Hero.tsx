@@ -256,7 +256,7 @@ export default function Hero() {
       <a
         href="#about"
         className={styles.scrollIndicator}
-        aria-label="Scroll down"
+        aria-label={t.scrollDown}
         ref={scrollRef}
       >
         <span className={styles.arrow} />
