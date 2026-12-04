@@ -11,6 +11,7 @@ with GSAP animations and a contact form powered by EmailJS.
 - GSAP for animation
 - EmailJS for the contact form
 - Vitest for unit tests (`*.test.ts` next to the code)
+- Playwright for end-to-end tests (`e2e/`)
 
 ## Getting started
 
@@ -31,7 +32,31 @@ npm run dev                  # http://localhost:3000
 | `npm run typecheck` | TypeScript check      |
 | `npm test`      | Unit tests (Vitest), run once |
 | `npm run test:watch` | Unit tests, re-run on save |
+| `npm run test:e2e` | Browser tests (Playwright) on a production build |
 | `npm run images` | Make small WebP files from PNG/JPG in `public/projects/` |
+
+## Testing
+
+Two kinds of tests:
+
+| | Unit tests (Vitest) | End-to-end tests (Playwright) |
+|---|---|---|
+| Run | `npm test` | `npm run test:e2e` |
+| What | Logic in plain modules: form validation, loader timing, translations, project images | A real browser (Chromium) clicks through the built site |
+| Where | `*.test.ts` next to the code | `e2e/*.spec.ts` |
+| Speed | ~2 s | ~30 s (builds the site first) |
+
+The e2e tests cover: intro loader (first and repeat visit), menu links,
+EN/HE switch, carousel images, contact form (validation, success, failure,
+Hebrew RTL) and the 404 page. EmailJS is **mocked** (no real emails sent) and
+the accessibility widget is blocked. Any uncaught error in the page fails the
+test, which catches crashes like the React #300 bug.
+
+First time only: `npx playwright install chromium` (downloads the browser).
+A failed test keeps a trace: `npx playwright show-trace test-results/<test>/trace.zip`.
+
+**Before every PR:** `npm run lint`, `npm run typecheck`, `npm test`,
+`npm run test:e2e`, `npm run build`.
 
 ## Project structure
 
@@ -45,6 +70,8 @@ context/        LanguageContext (en/he), LoaderContext (intro loader state)
 lib/            projects.ts (project data), site.ts (site URL)
 translations/   EN/HE strings
 public/projects project screenshots
+e2e/            Playwright browser tests
+scripts/        optimize-images.mjs (npm run images)
 docs/           DEVLOG, DEBUG, decisions (ADRs)
 ```
 
