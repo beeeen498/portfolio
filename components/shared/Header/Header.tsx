@@ -91,12 +91,17 @@ export default function Header() {
             target="_blank"
             rel="noopener noreferrer"
             className={styles.iconLink}
+            aria-label={t.linkedin}
           >
-            <FaLinkedinIn />
+            <FaLinkedinIn aria-hidden />
           </a>
 
-          <Link href="/#contact" className={styles.iconLink}>
-            <FaEnvelope />
+          <Link
+            href="/#contact"
+            className={styles.iconLink}
+            aria-label={t.contact}
+          >
+            <FaEnvelope aria-hidden />
           </Link>
         </div>
       </div>

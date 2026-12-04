@@ -85,3 +85,10 @@
 - **Cause**: the `useEffect` after `if (status === "sent") return` in the old `Contact.tsx` — the bug fixed in this branch's first commit.
 - **Fix**: already fixed on `chore/review-improvements`; reaches benkedem.co when merged.
 - **Lesson**: rules-of-hooks lint errors are real crashes, not style. Also: check the preview URL is the right branch.
+
+## 2026-12-04 — Icon links without a name for screen readers
+- **Symptom**: header LinkedIn and email icons were announced as just "link"; the Hero scroll arrow was "Scroll down" in English on the Hebrew page.
+- **Error**: Playwright `toHaveAccessibleName(/\S/)` → `Received string: ""` for the LinkedIn link.
+- **Cause**: icon-only links had no `aria-label`; the Hero label was hardcoded.
+- **Fix**: translated `aria-label`s (`header.linkedin`, `header.contact`, `hero.scrollDown`), icons `aria-hidden`. Test written first; verified it fails on the old Header.
+- **Lesson**: every icon-only link/button needs a translated `aria-label`. `e2e/accessibility.spec.ts` now checks all visible links and buttons (desktop + phone).

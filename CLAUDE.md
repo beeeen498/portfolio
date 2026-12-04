@@ -6,6 +6,7 @@
 - Env vars: names in `.env.example` (EmailJS public key, service ID, template ID); values in `.env.local` and on Vercel. `NEXT_PUBLIC_*` values are baked in at build time — redeploy after changing them.
 - Shared constants: `lib/site.ts` (URL, title, description), `lib/loader.ts` (loader storage key + `html.loading` class, used by the pre-paint script in `app/layout.tsx` and by `Loader.tsx`).
 - Text lives in `translations/translations.ts` (en + he) — no hardcoded UI strings.
+- Icon-only links/buttons need a translated `aria-label` (checked by `e2e/accessibility.spec.ts`).
 - RTL: set `dir` per section, not on `<html>` (docs/decisions/0003-rtl-per-section.md).
 - Adding a project to the carousel: follow `docs/ADDING-A-PROJECT.md` (steps + troubleshooting table). Keep it updated when the process changes.
 - Project images: small WebP made with `npm run images`, served with `<Image unoptimized />` — no Vercel image optimization (docs/decisions/0004-pre-resized-images.md).

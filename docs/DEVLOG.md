@@ -77,3 +77,10 @@
 - Docs: README "Testing" section, CLAUDE.md.
 - Found (not fixed yet): header LinkedIn and email icon links have no
   accessible name.
+
+## 2026-12-04 — Accessible names for icon links (branch `fix/icon-link-labels`)
+
+- Header LinkedIn + email icons get translated `aria-label`s; Hero scroll
+  arrow label translated (`Header.tsx`, `Hero.tsx`, `translations.ts`).
+- New `e2e/accessibility.spec.ts` (3 tests): every visible link/button has a
+  name on desktop and phone (menu open); labels switch to Hebrew. 13 e2e tests total.
