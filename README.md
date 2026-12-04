@@ -58,3 +58,5 @@ docs/           DEVLOG, DEBUG, decisions (ADRs)
 
 Set `wip: true` to show the "In Progress" label and disable the link.
 Images are served as-is, without Vercel image optimization (ADR 0004).
+
+Full guide with common errors and fixes: [docs/ADDING-A-PROJECT.md](docs/ADDING-A-PROJECT.md).
